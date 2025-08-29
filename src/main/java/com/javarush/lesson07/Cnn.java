@@ -18,7 +18,7 @@ public class Cnn {
         }
     }
 
-    public Connection get() throws SQLException {
+    public static Connection get() throws SQLException {
        return DriverManager.getConnection(
                 Config.get(DB_URI),
                 Config.get(DB_USER),
