@@ -2,6 +2,8 @@ package com.javarush.lesson09;
 
 import com.javarush.khmelov.entity.Role;
 import com.javarush.khmelov.entity.User;
+import com.javarush.khmelov.repository.Repository;
+import com.javarush.lesson10.UserRepositoryImpl;
 import org.hibernate.Session;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -13,12 +15,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class UserRepositoryTest {
 
     private SessionCreator sessionCreator;
-    private UserRepository userRepository;
+    private Repository<User> userRepository;
 
     @BeforeEach
     void init() {
         sessionCreator = new SessionCreator();
-        userRepository = new UserRepository(sessionCreator);
+        userRepository = new UserRepositoryImpl(sessionCreator);
     }
 
     @Test
