@@ -1,63 +1,61 @@
 package com.javarush.lesson08;
 
 import com.javarush.lesson07.Cnn;
+import lombok.SneakyThrows;
 
-import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.concurrent.ArrayBlockingQueue;
+import java.util.List;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class CnnPool {
 
-    private final ArrayList<Connection> connections;
-    private final BlockingQueue<Connection> connectionQueue;
+    public static final int SIZE = 10;
 
-    public CnnPool(int poolSize) {
-        connections = new ArrayList<>();
-        connectionQueue = new ArrayBlockingQueue<>(poolSize);
-        try {
-            for (int i = 0; i < poolSize; i++) {
-                Connection connection = Cnn.get();
-                Object proxyConnection = Proxy.newProxyInstance(
-                        CnnPool.class.getClassLoader(),
-                        new Class<?>[]{Connection.class},
-                        (proxy, method, args) ->
-                                getProxy((Connection) proxy, method, args, connection));
-                connections.add(connection);
-                connectionQueue.add((Connection) proxyConnection);
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+    private static final List<Connection> realConnection = new ArrayList<>();
+    private static final BlockingQueue<Connection> proxies = new LinkedBlockingQueue<>(SIZE);
+
+    @SneakyThrows
+    private static void init(){
+        for (int i = 0; i < SIZE; i++) {
+            Connection connection = Cnn.get();
+            realConnection.add(connection);
+            proxies.add((Connection) getProxyInstance(connection));
         }
     }
 
-    private Object getProxy(Connection proxy, Method method, Object[] args, Connection connection) throws IllegalAccessException, InvocationTargetException {
-        if ("close".equals(method.getName())) {
-            return connectionQueue.add(proxy);
-        } else {
-            return method.invoke(connection, args);
+    private static Object getProxyInstance(Connection connection) {
+        return Proxy.newProxyInstance(
+                CnnPool.class.getClassLoader(),
+                new Class<?>[]{Connection.class},
+                (proxy, method, args) -> {
+                    if ("close".equals(method.getName())) {
+                        return proxies.add((Connection) proxy);
+                    } else {
+                        return method.invoke(connection, args);
+                    }
+                }
+        );
+    }
+
+    @SneakyThrows
+    public static Connection get(){
+        if (realConnection.isEmpty()) {
+            init();
+        }
+        return (Connection) proxies.take();
+    }
+
+    public static void close() throws SQLException {
+        for (Connection con : realConnection) {
+            con.close();
         }
     }
 
-    public Connection getConnection() throws SQLException {
-        try {
-            return connectionQueue.take();
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
-    public void destroy() {
-        connections.forEach(c -> {
-            try {
-                c.close();
-            } catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
-        });
-    }
 }

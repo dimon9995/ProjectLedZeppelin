@@ -1,5 +1,7 @@
 package com.javarush.lesson08;
 
+import com.javarush.lesson07.Cnn;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -7,21 +9,22 @@ import java.sql.SQLException;
 
 public class PreparedStatementDemo {
 
-    public static final String SELECT_FROM_USERS_BY_ID = "SELECT * FROM users WHERE id=?";
+    public static final String SELECT_FROM_USERS = "SELECT * FROM users WHERE id=?";
 
     public static void main(String[] args) throws SQLException {
-        CnnPool cnnPool = new CnnPool(1);
-        Connection connection = cnnPool.getConnection();
+        Connection connection = CnnPool.get();
         try (connection;
-             PreparedStatement preparedStatement = connection.prepareStatement(SELECT_FROM_USERS_BY_ID)) {
-            preparedStatement.setLong(1, 1L);
-            ResultSet resultSet = preparedStatement.executeQuery();
+             PreparedStatement pst = connection.prepareStatement(SELECT_FROM_USERS);
+        ) {
+            pst.setLong(1, 1L);
+            ResultSet resultSet = pst.executeQuery();
             while (resultSet.next()) {
-                long id = resultSet.getLong("id");
                 String login = resultSet.getString("login");
-                System.out.println(id + " " + login);
+                String password = resultSet.getString("password");
+                String role = resultSet.getString("role");
+                System.out.println(login + "\t" + password + "\t" + role);
             }
         }
-        cnnPool.destroy();
+        CnnPool.close();
     }
 }

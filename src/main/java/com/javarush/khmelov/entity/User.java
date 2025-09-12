@@ -2,30 +2,21 @@ package com.javarush.khmelov.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.Hibernate;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Objects;
 
 @Entity
 @Getter
 @Setter
-@NoArgsConstructor
 @Builder
+@NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "users")
 @ToString(exclude = {"quests", "games"})
-
-@NamedQueries({
-
-        @NamedQuery(name = User.ALL_USERS,
-                query = "select u from User u"),
-
-        @NamedQuery(name = User.BETWEEN_MIN_AND_MAX_ID,
-                query = "select u from User u where u.id>:minId and u.id<:maxId"),
-})
 public class User implements AbstractEntity {
-    public static final String ALL_USERS = "nameOfAllUsersQuery";
-    public static final String BETWEEN_MIN_AND_MAX_ID = "betweenMinAndMaxId";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,4 +40,16 @@ public class User implements AbstractEntity {
     }
 
 
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != Hibernate.getClass(o)) return false;
+        User user = (User) o;
+        return Objects.equals(id, user.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return 42;
+    }
 }

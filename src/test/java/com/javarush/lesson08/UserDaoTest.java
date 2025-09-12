@@ -2,6 +2,7 @@ package com.javarush.lesson08;
 
 import com.javarush.khmelov.entity.Role;
 import com.javarush.khmelov.entity.User;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -85,5 +86,9 @@ class UserDaoTest {
         assertTrue(tempUser.getId() > 0);
     }
 
+    @AfterAll
+    public static void destroy() {
+        //CnnPool.destroy();
+    }
 
 }

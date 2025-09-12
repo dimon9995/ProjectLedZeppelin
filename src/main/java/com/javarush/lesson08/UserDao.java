@@ -3,6 +3,7 @@ package com.javarush.lesson08;
 import com.javarush.khmelov.entity.Role;
 import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.repository.Repository;
+import com.javarush.lesson07.Cnn;
 
 import java.sql.*;
 import java.util.List;
@@ -10,8 +11,6 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 public class UserDao implements Repository<User> {
-    
-    private final CnnPool cnnPool=new CnnPool(10); //TODO need autocloseable
 
     public static final String SQL_GET_ALL = """
             SELECT "id", "login", "password", "role"
@@ -52,7 +51,7 @@ public class UserDao implements Repository<User> {
 
     @Override
     public List<User> getAll() {
-        try (Connection connection = cnnPool.getConnection();
+        try (Connection connection = Cnn.get();
              PreparedStatement preparedStatement =
                      connection.prepareStatement(SQL_GET_ALL)) {
             return buildUserStream(preparedStatement).toList();
@@ -63,7 +62,7 @@ public class UserDao implements Repository<User> {
 
     @Override
     public Stream<User> find(User user) {
-        try (Connection connection = cnnPool.getConnection();
+        try (Connection connection = Cnn.get();
              PreparedStatement preparedStatement =
                      connection.prepareStatement(SQL_FIND)) {
             //Need reflection? yes!
@@ -104,7 +103,7 @@ public class UserDao implements Repository<User> {
 
     @Override
     public User get(long id) {
-        try (Connection connection = cnnPool.getConnection();
+        try (Connection connection = Cnn.get();
              PreparedStatement preparedStatement =
                      connection.prepareStatement(SQL_GET_BY_ID)) {
             preparedStatement.setLong(1, id);
@@ -123,7 +122,7 @@ public class UserDao implements Repository<User> {
 
     @Override
     public void create(User user) {
-        try (Connection connection = cnnPool.getConnection();
+        try (Connection connection = Cnn.get();
              PreparedStatement preparedStatement =
                      connection.prepareStatement(SQL_CREATE, Statement.RETURN_GENERATED_KEYS)) {
             preparedStatement.setString(1, user.getLogin());
@@ -140,7 +139,7 @@ public class UserDao implements Repository<User> {
 
     @Override
     public void update(User user) {
-        try (Connection connection = cnnPool.getConnection();
+        try (Connection connection = Cnn.get();
              PreparedStatement preparedStatement =
                      connection.prepareStatement(SQL_UPDATE)) {
             preparedStatement.setString(1, user.getLogin());
@@ -155,7 +154,7 @@ public class UserDao implements Repository<User> {
 
     @Override
     public void delete(User user) {
-        try (Connection connection = cnnPool.getConnection();
+        try (Connection connection = Cnn.get();
              PreparedStatement preparedStatement =
                      connection.prepareStatement(SQL_DELETE)) {
             preparedStatement.setLong(1, user.getId());
