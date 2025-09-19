@@ -29,6 +29,7 @@ public class Question implements AbstractEntity {
 
     @OneToMany(mappedBy = "questionId")
 
+    //@Fetch(value = FetchMode.SUBSELECT)
     private final Collection<Answer> answers = new ArrayList<>();
 
     public String getImage() {
