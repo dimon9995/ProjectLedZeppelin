@@ -8,6 +8,10 @@ import org.junit.jupiter.api.Test;
 
 public class CacheLevel2Test {
 
+    static {
+        //AssociationDemo.init(); //ON THE STATEMENT if DB not found
+    }
+
     @Test
     public void test() {
         for (int i = 0; i < 10; i++) {
@@ -23,7 +27,7 @@ public class CacheLevel2Test {
 
     @AfterEach
     public void after() {
-        CacheDemoSessionFactory.SESSION.closeFactory();
+        //CacheDemoSessionFactory.SESSION.closeFactory();
     }
 
 

@@ -22,5 +22,3 @@ public class BasePerson extends AbstractParent {
     private String email;
 
 }
-
-
