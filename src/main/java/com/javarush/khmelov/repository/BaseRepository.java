@@ -5,6 +5,7 @@ import com.javarush.khmelov.entity.AbstractEntity;
 import jakarta.persistence.*;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
+@Transactional
 @AllArgsConstructor
 public class BaseRepository<Entity extends AbstractEntity> implements Repository<Entity> {
 
