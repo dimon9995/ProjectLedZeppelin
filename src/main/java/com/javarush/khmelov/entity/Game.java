@@ -9,6 +9,7 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
+@ToString
 public class Game implements AbstractEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -25,4 +26,8 @@ public class Game implements AbstractEntity {
 
     @Enumerated(EnumType.STRING)
     private GameState gameState;
+
+    @Version
+    private Long version;
+
 }
