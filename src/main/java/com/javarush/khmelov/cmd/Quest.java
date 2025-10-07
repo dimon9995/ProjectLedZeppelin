@@ -1,8 +1,8 @@
 package com.javarush.khmelov.cmd;
 
+import com.javarush.khmelov.dto.UserTo;
 import com.javarush.khmelov.entity.Question;
 import com.javarush.khmelov.entity.Role;
-import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.service.ImageService;
 import com.javarush.khmelov.service.QuestService;
 import com.javarush.khmelov.service.QuestionService;
@@ -37,7 +37,7 @@ public class Quest implements Command {
     @Override
     @SneakyThrows
     public String doPost(HttpServletRequest req) {
-        Optional<User> editor = RequestHelpers.getUser(req.getSession());
+        Optional<UserTo> editor = RequestHelpers.getUser(req.getSession());
         if (editor.isPresent() && editor.get().getRole() == Role.ADMIN) {
             Long id = RequestHelpers.getId(req);
             Long questionId = RequestHelpers.getId(req, "questionId");

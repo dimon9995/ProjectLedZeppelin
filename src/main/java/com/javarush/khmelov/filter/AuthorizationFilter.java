@@ -1,5 +1,6 @@
 package com.javarush.khmelov.filter;
 
+import com.javarush.khmelov.dto.UserTo;
 import com.javarush.khmelov.entity.Role;
 import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.util.Go;
@@ -52,7 +53,7 @@ public class AuthorizationFilter extends HttpFilter {
         String cmdUri = "/" + requestURI.split("[?#/]")[1];
         HttpSession session = req.getSession();
         Role role = RequestHelpers.getUser(session)
-                .map(User::getRole)
+                .map(UserTo::getRole)
                 .orElse(Role.GUEST);
         if (permissions.get(role).contains(cmdUri)) {
             chain.doFilter(req, res);

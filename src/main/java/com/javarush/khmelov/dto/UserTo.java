@@ -9,6 +9,7 @@ import lombok.Data;
 public class UserTo {
     Long id;
     String login;
+    String password;
     String image;
     Role role;
 }

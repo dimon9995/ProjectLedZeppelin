@@ -1,5 +1,6 @@
 package com.javarush.khmelov.util;
 
+import com.javarush.khmelov.dto.UserTo;
 import com.javarush.khmelov.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -28,10 +29,10 @@ public class RequestHelpers {
                 : 0L;
     }
 
-    public Optional<User> getUser(HttpSession session) {
+    public Optional<UserTo> getUser(HttpSession session) {
         return Optional
                 .ofNullable(session.getAttribute(Key.USER))
-                .map(User.class::cast); // equivalent to .map(u -> (User) u);
+                .map(UserTo.class::cast); // equivalent to .map(u -> (User) u);
     }
 
     public static void createError(HttpServletRequest request, String errorMessage) {

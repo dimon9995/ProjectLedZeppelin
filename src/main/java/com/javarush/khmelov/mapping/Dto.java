@@ -9,9 +9,11 @@ import org.mapstruct.factory.Mappers;
 @Mapper
 public interface Dto {
 
-    Dto MAPPER = Mappers.getMapper(Dto.class);
+    Dto Dto = Mappers.getMapper(Dto.class);
 
     UserTo from(User user);
+
+    User from(UserTo user);
 
     @Mapping(target = "userId", source = "author.id")
     QuestTo from(Quest quest);

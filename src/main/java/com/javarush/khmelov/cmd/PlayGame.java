@@ -1,8 +1,8 @@
 package com.javarush.khmelov.cmd;
 
+import com.javarush.khmelov.dto.UserTo;
 import com.javarush.khmelov.entity.Game;
 import com.javarush.khmelov.entity.Question;
-import com.javarush.khmelov.entity.User;
 import com.javarush.khmelov.service.GameService;
 import com.javarush.khmelov.service.QuestionService;
 import com.javarush.khmelov.util.Go;
@@ -28,7 +28,7 @@ public class PlayGame implements Command {
     @Override
     public String doGet(HttpServletRequest request) {
         Long questId = Long.parseLong(request.getParameter(Key.QUEST_ID));
-        Optional<User> user = RequestHelpers.getUser(request.getSession());
+        Optional<UserTo> user = RequestHelpers.getUser(request.getSession());
         if (user.isPresent()) {
             Long userId = user.get().getId();
             Optional<Game> game = gameService.getGame(questId, userId);
